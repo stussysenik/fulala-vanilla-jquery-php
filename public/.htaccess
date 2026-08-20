@@ -1,0 +1,28 @@
+# Fulala Platform — Apache rewrite rules
+# All requests → index.php (front controller)
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+    
+    # Don't rewrite existing files/directories
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    
+    # Everything else → index.php
+    RewriteRule ^(.*)$ index.php [QSA,L]
+</IfModule>
+
+# Security: deny access to sensitive directories
+<IfModule mod_authz_core.c>
+    <FilesMatch "\.(sql|log|ini|env)$">
+        Require all denied
+    </FilesMatch>
+</IfModule>
+
+# PHP settings
+<IfModule mod_php.c>
+    php_flag display_errors Off
+    php_value upload_max_filesize 10M
+    php_value post_max_size 10M
+</IfModule>
